@@ -82,7 +82,9 @@ export default function Jobs() {
           const loss = profit < 0;
           const pct = j.price_cents > 0 ? Math.min(100, (j.cost_cents / j.price_cents) * 100) : 0;
           return (
-            <Card key={j.id} style={{ gap: 10 }}>
+            <Pressable key={j.id} accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/job/[id]', params: { id: String(j.id) } })}>
+             <Card style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                 <Text style={{ color: c.text, fontSize: 15, fontWeight: '600', flex: 1 }} numberOfLines={1}>
                   {j.name}
@@ -99,6 +101,7 @@ export default function Jobs() {
                 {j.location ? ` · ${j.location}` : ''}
               </Text>
             </Card>
+            </Pressable>
           );
         })}
       </ScrollView>

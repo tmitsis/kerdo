@@ -13,6 +13,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="job/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="worker/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="job/[id]" />
+        <Stack.Screen name="payment/new" options={{ presentation: 'modal' }} />
       </Stack>
     </SQLiteProvider>
   );
