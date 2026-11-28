@@ -1,7 +1,7 @@
 {
   "name": "kerdo",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
