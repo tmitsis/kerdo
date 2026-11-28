@@ -1,10 +1,15 @@
 import { Text, View } from 'react-native';
+import { useTheme } from '../theme/useTheme';
 
 export default function Home() {
+  const c = useTheme();
   return (
-    <View style={{ flex: 1, backgroundColor: '#121110', alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#FFFFFF', fontSize: 40, fontWeight: '800' }}>Kerdo</Text>
-      <Text style={{ color: '#A8A29E', fontSize: 16, marginTop: 8 }}>Know your profit on every job</Text>
+    <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+      <Text style={{ color: c.text, fontSize: 40, fontWeight: '800' }}>Kerdo</Text>
+      <Text style={{ color: c.muted, fontSize: 16 }}>Know your profit on every job</Text>
+      <View style={{ backgroundColor: c.accent, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 16 }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '600' }}>€ 6.420</Text>
+      </View>
     </View>
   );
 }
