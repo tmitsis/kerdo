@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { useTheme } from '../theme/useTheme';
+import { useTheme } from '../../theme/useTheme';
 
 export default function Home() {
   const c = useTheme();
