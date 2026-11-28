@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/useTheme';
 
@@ -94,6 +94,31 @@ export function Header({ title, subtitle }: { title: string; subtitle?: string }
         <Text style={{ color: c.text, fontSize: 20, fontWeight: '800' }}>{title}</Text>
         {subtitle ? <Text style={{ color: c.muted, fontSize: 13 }}>{subtitle}</Text> : null}
       </View>
+    </View>
+  );
+}
+
+/** Field with a label. big = large centred amount, as in the designs. */
+export function Field({ label, big, ...rest }: TextInputProps & { label: string; big?: boolean }) {
+  const c = useTheme();
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ color: c.muted, fontSize: 13 }}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={c.muted}
+        style={{
+          backgroundColor: c.card,
+          color: c.text,
+          borderRadius: 16,
+          paddingHorizontal: 16,
+          height: big ? 72 : 52,
+          fontSize: big ? 34 : 17,
+          fontWeight: big ? '800' : '600',
+          textAlign: big ? 'center' : 'left',
+        }}
+        {...rest}
+      />
     </View>
   );
 }

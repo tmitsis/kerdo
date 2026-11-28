@@ -11,6 +11,8 @@ export default function RootLayout() {
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="job/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="worker/new" options={{ presentation: 'modal' }} />
       </Stack>
     </SQLiteProvider>
   );
