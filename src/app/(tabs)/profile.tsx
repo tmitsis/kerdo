@@ -5,11 +5,21 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { Card, Screen } from '../../components/ui';
 import { getSetting, resetAll } from '../../db/settings';
 import { useTheme } from '../../theme/useTheme';
+import { useEffect } from 'react';
+import { supabase } from '../../lib/supabase';
 
 export default function Profile() {
   const c = useTheme();
   const db = useSQLiteContext();
   const [name, setName] = useState('');
+  const [cloud, setCloud] = useState('Έλεγχος…');
+
+  useEffect(() => {
+    supabase.auth
+      .getSession()
+      .then(({ error }) => setCloud(error ? 'Σφάλμα: ' + error.message : 'Συνδέθηκε'))
+      .catch((e) => setCloud('Σφάλμα: ' + String(e)));
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -44,6 +54,7 @@ export default function Profile() {
         </View>
         <View>
           <Text style={{ color: c.text, fontSize: 18, fontWeight: '700' }}>{name}</Text>
+          <Text style={{ color: c.muted, fontSize: 13 }}>Cloud: {cloud}</Text>
           <Text style={{ color: c.muted, fontSize: 13 }}>Ιδιοκτήτης</Text>
         </View>
       </Card>
