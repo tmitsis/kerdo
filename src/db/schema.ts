@@ -60,5 +60,15 @@ export async function migrate(db: SQLiteDatabase) {
     `);
   }
 
+    if (version < 2) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS settings (
+        key   TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+      );
+      PRAGMA user_version = 2;
+    `);
+  }
+
   await db.execAsync('PRAGMA foreign_keys = ON');
 }

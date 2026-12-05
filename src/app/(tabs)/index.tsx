@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -8,6 +8,7 @@ import { labourByDay, periodTotals, recentMoves, type Recent } from '../../db/ho
 import { DAYS_SHORT, greeting, isoDate, monthRange, MONTHS_ACC, MONTHS_GEN, thisWeek } from '../../lib/dates';
 import { money } from '../../lib/money';
 import { useTheme } from '../../theme/useTheme';
+import { getSetting } from '../../db/settings';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -19,6 +20,8 @@ export default function Home() {
   const [week, setWeek] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
   const [selDay, setSelDay] = useState((new Date().getDay() + 6) % 7);
   const [recent, setRecent] = useState<Recent[]>([]);
+  const [onboarded, setOnboarded] = useState<boolean | null>(null);
+  const [name, setName] = useState('');
 
   const now = monthRange(0);
   const prev = monthRange(1);
@@ -28,6 +31,10 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       (async () => {
+        const ob = await getSetting(db, 'onboarded');
+        setOnboarded(ob === '1');
+        if (ob !== '1') return;
+        setName((await getSetting(db, 'name')) ?? '');
         const [cur, last, w, r] = await Promise.all([
           periodTotals(db, now.from, now.to),
           periodTotals(db, prev.from, prev.to),
@@ -42,6 +49,8 @@ export default function Home() {
     }, [db, now.from, prev.from, days[0]]),
   );
 
+  if (onboarded === null) return <Screen>{null}</Screen>;
+  if (!onboarded) return <Redirect href="/intro" />;
   const max = Math.max(...week, 1);
   const weekTotal = week.reduce((a, b) => a + b, 0);
 
@@ -58,11 +67,11 @@ export default function Home() {
         {/* Greeting */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '700' }}>Γ</Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '700' }}>{(name[0] ?? 'K').toUpperCase()}</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.muted, fontSize: 13 }}>{greeting()},</Text>
-            <Text style={{ color: c.text, fontSize: 17, fontWeight: '700' }}>Γιώργος</Text>
+            <Text style={{ color: c.text, fontSize: 17, fontWeight: '700' }}>{name}</Text>
           </View>
           <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="notifications-outline" size={20} color={c.text} />
