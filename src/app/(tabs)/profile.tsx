@@ -7,12 +7,39 @@ import { getSetting, resetAll } from '../../db/settings';
 import { useTheme } from '../../theme/useTheme';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
+import { createBusiness, myBusiness, type Business } from '../../lib/business';
 
 export default function Profile() {
   const c = useTheme();
   const db = useSQLiteContext();
   const [name, setName] = useState('');
   const { session } = useAuth();
+  const [business, setBusiness] = useState<Business | null>(null);
+    
+
+  const loadBusiness = useCallback(async () => {
+    if (!session) return;
+    try {
+      setBusiness(await myBusiness(session.user.id));
+    } catch (e) {
+      Alert.alert('Σφάλμα cloud', String(e));
+    }
+  }, [session]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadBusiness();
+    }, [loadBusiness]),
+  );
+
+  const makeBusiness = async () => {
+    try {
+      await createBusiness(name ? `Επιχείρηση ${name}` : 'Η επιχείρησή μου', name);
+      loadBusiness();
+    } catch (e) {
+      Alert.alert('Σφάλμα cloud', String(e));
+    }
+  };
 
 
   useFocusEffect(
@@ -48,21 +75,33 @@ export default function Profile() {
         </View>
         <View>
           <Text style={{ color: c.text, fontSize: 18, fontWeight: '700' }}>{name}</Text>
-          <Text style={{ color: c.muted, fontSize: 13 }}>Ιδιοκτήτης</Text>
           <Text style={{ color: c.muted, fontSize: 13 }}>{session?.user.email}</Text>
         </View>
       </Card>
 
+      <Card style={{ gap: 8 }}>
+        <Text style={{ color: c.muted, fontSize: 13 }}>Επιχείρηση</Text>
+        {business ? (
+            <>
+            <Text style={{ color: c.text, fontSize: 18, fontWeight: '700' }}>{business.name}</Text>
+            <Text style={{ color: c.muted, fontSize: 13 }}>
+                Ρόλος: {business.role === 'owner' ? 'Ιδιοκτήτης' : business.role === 'foreman' ? 'Εργοδηγός' : 'Λογιστής'}
+            </Text>
+            </>
+        ) : (
+            <Button label="Δημιουργία επιχείρησης" onPress={makeBusiness} />
+         )}
+      </Card>
+
       <View style={{ flex: 1 }} />
+
+      <Button label="Αποσύνδεση" kind="secondary" onPress={() => supabase.auth.signOut()} />
 
       <Pressable
         accessibilityRole="button"
         onPress={confirmReset}
         style={{ height: 52, borderRadius: 26, borderWidth: 1, borderColor: c.loss, alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}
       >
-        <View style={{ marginBottom: 12 }}>
-            <Button label="Αποσύνδεση" kind="secondary" onPress={() => supabase.auth.signOut()} />
-        </View>
         <Text style={{ color: c.loss, fontSize: 16, fontWeight: '600' }}>Διαγραφή όλων των δεδομένων</Text>
       </Pressable>
     </Screen>
