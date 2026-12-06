@@ -1,12 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { useTheme } from '../../theme/useTheme';
 import type { ColorValue } from 'react-native';
+import { useAuth } from '../../lib/auth';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 export default function TabLayout() {
   const c = useTheme();
+  const { session, loading } = useAuth();
+  if (loading) return null;
+  if (!session) return <Redirect href="/login" />;
 
   const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: number }) => (
   <Ionicons name={name} color={String(color)} size={size} />
