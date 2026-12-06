@@ -7,46 +7,22 @@ import { getSetting, resetAll } from '../../db/settings';
 import { useTheme } from '../../theme/useTheme';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
-import { createBusiness, myBusiness, type Business } from '../../lib/business';
+import { useBusiness } from '../../lib/business';
 
 export default function Profile() {
   const c = useTheme();
   const db = useSQLiteContext();
   const [name, setName] = useState('');
   const { session } = useAuth();
-  const [business, setBusiness] = useState<Business | null>(null);
+  const { business } = useBusiness();
     
-
-  const loadBusiness = useCallback(async () => {
-    if (!session) return;
-    try {
-      setBusiness(await myBusiness(session.user.id));
-    } catch (e) {
-      Alert.alert('Σφάλμα cloud', String(e));
-    }
-  }, [session]);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadBusiness();
-    }, [loadBusiness]),
-  );
-
-  const makeBusiness = async () => {
-    try {
-      await createBusiness(name ? `Επιχείρηση ${name}` : 'Η επιχείρησή μου', name);
-      loadBusiness();
-    } catch (e) {
-      Alert.alert('Σφάλμα cloud', String(e));
-    }
-  };
-
 
   useFocusEffect(
     useCallback(() => {
       getSetting(db, 'name').then((n) => setName(n ?? ''));
     }, [db]),
   );
+
 
   const confirmReset = () =>
     Alert.alert(
@@ -88,9 +64,7 @@ export default function Profile() {
                 Ρόλος: {business.role === 'owner' ? 'Ιδιοκτήτης' : business.role === 'foreman' ? 'Εργοδηγός' : 'Λογιστής'}
             </Text>
             </>
-        ) : (
-            <Button label="Δημιουργία επιχείρησης" onPress={makeBusiness} />
-         )}
+        ) : null}
       </Card>
 
       <View style={{ flex: 1 }} />
@@ -102,7 +76,7 @@ export default function Profile() {
         onPress={confirmReset}
         style={{ height: 52, borderRadius: 26, borderWidth: 1, borderColor: c.loss, alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}
       >
-        <Text style={{ color: c.loss, fontSize: 16, fontWeight: '600' }}>Διαγραφή όλων των δεδομένων</Text>
+        <Text style={{ color: c.loss, fontSize: 16, fontWeight: '600' }}>Καθαρισμός δεδομένων συσκευής</Text>
       </Pressable>
     </Screen>
   );

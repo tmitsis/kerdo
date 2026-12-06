@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { Button, Field, Header, Pill, Screen } from '../../components/ui';
-import { addJob } from '../../db/jobs';
 import { parseMoney, today } from '../../lib/money';
 import { useTheme } from '../../theme/useTheme';
+import { addJob } from '../../cloud/jobs';
+import { useBusiness } from '../../lib/business';
 
 const KINDS = ['Μπάνιο', 'Κουζίνα', 'Στέγη', 'Βάψιμο', 'Ανακαίνιση', 'Άλλο'];
 
 export default function NewJob() {
   const c = useTheme();
-  const db = useSQLiteContext();
+  const { business } = useBusiness();
   const [kind, setKind] = useState(KINDS[0]);
   const [client, setClient] = useState('');
   const [location, setLocation] = useState('');
@@ -24,16 +24,20 @@ export default function NewJob() {
   const canSave = client.trim() !== '' && priceCents !== null && advanceCents !== null;
 
   const save = async () => {
-    if (!canSave) return;
-    await addJob(db, {
-      name,
-      client: client.trim(),
-      location: location.trim(),
-      priceCents: priceCents!,
-      advanceCents: advanceCents!,
-      date: today(),
-    });
-    router.back();
+    if (!canSave || !business) return;
+    try {
+      await addJob(business!.id, {
+        name,
+        client: client.trim(),
+        location: location.trim(),
+        priceCents: priceCents!,
+        advanceCents: advanceCents!,
+        date: today(),
+      });
+      router.back();
+    } catch (e) {
+      alert('Δεν αποθηκεύτηκε: ' + String(e));
+    }
   };
 
   return (

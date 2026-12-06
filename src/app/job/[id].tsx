@@ -1,28 +1,26 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Header, Screen } from '../../components/ui';
-import { getJob, jobBreakdown, jobMoves, setJobStatus, type JobSummary, type Move } from '../../db/jobs';
+import { getJob, jobBreakdown, jobMoves, setJobStatus, type JobSummary, type Move } from '../../cloud/jobs';
 import { money } from '../../lib/money';
 import { useTheme } from '../../theme/useTheme';
 
 export default function JobScreen() {
   const c = useTheme();
-  const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const jobId = Number(id);
-  const [job, setJob] = useState<(JobSummary & { client: string }) | null>(null);
+  const jobId = id;
+  const [job, setJob] = useState<JobSummary | null>(null)
   const [parts, setParts] = useState<{ label: string; cents: number }[]>([]);
   const [moves, setMoves] = useState<Move[]>([]);
 
   const load = useCallback(async () => {
-    const [j, p, m] = await Promise.all([getJob(db, jobId), jobBreakdown(db, jobId), jobMoves(db, jobId)]);
+    const [j, p, m] = await Promise.all([getJob(jobId), jobBreakdown(jobId), jobMoves(jobId)]);
     setJob(j);
     setParts(p);
     setMoves(m);
-  }, [db, jobId]);
+  }, [jobId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -40,7 +38,7 @@ export default function JobScreen() {
   const toggleDone = () =>
     Alert.alert(done ? 'Ξανά ενεργό;' : 'Ολοκλήρωση έργου;', done ? '' : 'Δεν θα εμφανίζεται στις παρουσίες και στα έξοδα.', [
       { text: 'Άκυρο', style: 'cancel' },
-      { text: 'Ναι', onPress: async () => { await setJobStatus(db, jobId, done ? 'active' : 'done'); load(); } },
+      { text: 'Ναι', onPress: async () => { await setJobStatus(jobId, done ? 'active' : 'done'); load(); } },
     ]);
 
   return (

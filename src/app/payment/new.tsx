@@ -1,21 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Field, Header, Screen } from '../../components/ui';
-import { addPayment } from '../../db/jobs';
+import { addPayment } from '../../cloud/jobs';
+import { useBusiness } from '../../lib/business';
 import { parseMoney, today } from '../../lib/money';
 
 export default function NewPayment() {
-  const db = useSQLiteContext();
+  const { business } = useBusiness();
   const { jobId } = useLocalSearchParams<{ jobId: string }>();
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const cents = parseMoney(amount);
 
   const save = async () => {
-    if (!cents) return;
-    await addPayment(db, Number(jobId), cents, note.trim(), today());
+    if (!cents || !business) return;
+    await addPayment(business.id, jobId, cents, note.trim(), today());
     router.back();
   };
 

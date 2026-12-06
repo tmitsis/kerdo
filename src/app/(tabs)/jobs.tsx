@@ -2,11 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Card, Pill, Screen } from '../../components/ui';
-import { listJobs, type JobSummary } from '../../db/jobs';
+import { listJobs, type JobSummary } from '../../cloud/jobs';
 import { money } from '../../lib/money';
 import { useTheme } from '../../theme/useTheme';
+import { useBusiness } from '../../lib/business';
 
 const TABS = [
   { key: 'active', label: 'Ενεργά' },
@@ -16,16 +17,17 @@ const TABS = [
 
 export default function Jobs() {
   const c = useTheme();
-  const db = useSQLiteContext();
+  const { business } = useBusiness();
   const [tab, setTab] = useState<'active' | 'done' | 'all'>('active');
   const [jobs, setJobs] = useState<JobSummary[]>([]);
 
   // Runs every time the screen comes into view, so a new job shows up straight away.
   useFocusEffect(
-    useCallback(() => {
-      listJobs(db, tab).then(setJobs);
-    }, [db, tab]),
-  );
+  useCallback(() => {
+    if (!business) return;
+    listJobs(business.id, tab).then(setJobs).catch((e) => Alert.alert('Σφάλμα', String(e)));
+  }, [business, tab]),
+);
 
   const totalProfit = jobs.reduce((sum, j) => sum + (j.price_cents - j.cost_cents), 0);
   const losing = jobs.filter((j) => j.price_cents - j.cost_cents < 0).length;
